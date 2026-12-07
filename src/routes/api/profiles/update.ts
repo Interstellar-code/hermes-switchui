@@ -39,7 +39,8 @@ export const Route = createFileRoute('/api/profiles/update')({
             patch?: Record<string, unknown>
           }
 
-          const name = (body.name || '').trim()
+          // updateProfileConfig treats a blank name as the default profile.
+          const name = (body.name || '').trim() || 'default'
           if (name === 'default') {
             return Response.json({ error: 'Default profile cannot be modified' }, { status: 403 })
           }
