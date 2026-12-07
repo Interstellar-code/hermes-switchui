@@ -838,11 +838,13 @@ function TaskOverviewTab({ task, detail }: { task: HermesKanbanTask; detail: Her
 function CommentsTab({ detail, taskId }: { detail: HermesKanbanTaskDetail; taskId: string }) {
   const [body, setBody] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [postError, setPostError] = useState<string | null>(null)
   const queryClient = useQueryClient()
 
   async function submit() {
     if (!body.trim()) return
     setSubmitting(true)
+    setPostError(null)
     try {
       const res = await fetch(`/api/hermes-kanban/tasks/${taskId}/comments`, {
         method: 'POST',
@@ -852,7 +854,11 @@ function CommentsTab({ detail, taskId }: { detail: HermesKanbanTaskDetail; taskI
       if (res.ok) {
         setBody('')
         await queryClient.invalidateQueries({ queryKey: ['hermes-kanban', 'task', taskId] })
+      } else {
+        setPostError(`Comment not sent: ${res.status}`)
       }
+    } catch (err) {
+      setPostError(err instanceof Error ? err.message : 'Comment not sent')
     } finally {
       setSubmitting(false)
     }
@@ -899,6 +905,9 @@ function CommentsTab({ detail, taskId }: { detail: HermesKanbanTaskDetail; taskI
           onChange={e => setBody(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submit() }}
         />
+        {postError && (
+          <p role="alert" className="text-xs text-red-400 mb-2">{postError}</p>
+        )}
         <div className="flex items-center justify-between">
           <span className="text-[9px] text-[var(--theme-muted)] opacity-50">⌘↵ to send</span>
           <button
