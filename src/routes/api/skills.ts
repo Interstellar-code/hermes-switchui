@@ -48,7 +48,24 @@ type ProfileFilterOption = {
 
 function readFrontmatterValue(block: string, key: string): string {
   const match = block.match(new RegExp(`^${key}:\\s*(.+?)\\s*$`, 'im'))
-  return match?.[1]?.trim().replace(/^["']|["']$/g, '') || ''
+  const value = match?.[1]?.trim() || ''
+  if (match && /^[|>][0-9+-]*$/.test(value)) {
+    return readBlockScalar(block.slice(match.index! + match[0].length), value)
+  }
+  return value.replace(/^["']|["']$/g, '')
+}
+
+/** Reads the indented lines of a YAML `|` (literal) or `>` (folded) value. */
+function readBlockScalar(rest: string, indicator: string): string {
+  const lines: Array<string> = []
+  for (const line of rest.split('\n').slice(1)) {
+    if (line.trim() && !/^\s/.test(line)) break
+    lines.push(line.trim())
+  }
+  const text = lines.join('\n').trim()
+  return indicator.startsWith('>')
+    ? text.replace(/(?<!\n)\n(?!\n)/g, ' ')
+    : text
 }
 
 function readFrontmatterList(block: string, key: string): Array<string> {
@@ -83,9 +100,13 @@ async function readSkillMeta(
 ): Promise<LocalSkillMeta> {
   try {
     const raw = await fs.readFile(path.join(skillDir, 'SKILL.md'), 'utf-8')
-    const fmEnd = raw.indexOf('\n---', 4)
-    const fm = fmEnd > 0 ? raw.slice(0, fmEnd) : raw.slice(0, 2048)
-    const body = fmEnd > 0 ? raw.slice(fmEnd + 4) : raw
+    // Frontmatter exists only when the file opens with `---`, and ends at the
+    // next line that is exactly `---`.
+    const fmClose = /^\uFEFF?---/.test(raw)
+      ? /\n---[ \t]*(?=\r?\n|$)/.exec(raw)
+      : null
+    const fm = fmClose ? raw.slice(0, fmClose.index) : raw.slice(0, 2048)
+    const body = fmClose ? raw.slice(fmClose.index + fmClose[0].length) : raw
     const description =
       readFrontmatterValue(fm, 'description') ||
       body
