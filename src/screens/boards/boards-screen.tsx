@@ -234,7 +234,16 @@ function BoardsCanvas({ boards, view, onOpen, onOpenTasks, onDelete }: { boards:
     return (
       <div className="brd-canvas">
         <table className="brd-table">
-          <thead><tr><th>Name</th><th>Database Path</th><th>Tasks</th><th>Status</th><th>Last Activity</th><th>Actions</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Database Path</th>
+              <th>Tasks</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
           <tbody>{boards.map((b) => <BoardRow key={b.slug} board={b} onOpen={onOpen} onOpenTasks={onOpenTasks} onDelete={onDelete} />)}</tbody>
         </table>
       </div>
@@ -333,7 +342,9 @@ function BoardDrawer({ board, onClose, onDelete, onUpdate }: { board: BoardMeta;
           )}
         </div>
         <div className="dr-foot">
-          <span className="dr-foot-time">Last activity: {relativeTime(board.created_at)}</span>
+          <span className="dr-foot-time">
+            Created: {relativeTime(board.created_at)}
+          </span>
           <div className="dr-foot-acts">
             <button className="btn-mini" onClick={onClose}>Close</button>
             <button className="btn-mini prim" onClick={async () => { try { await switchMutation.mutateAsync(board.slug); await navigate({ to: '/tasks' }) } catch (error) { toast(error instanceof Error ? error.message : 'Failed to open board', { type: 'error' }) } }}>Open Board</button>

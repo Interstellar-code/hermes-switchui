@@ -341,13 +341,14 @@ export function FileExplorerSidebar({
           const res = await fetch('/api/files', { method: 'POST', body: form })
           if (!res.ok) throw new Error(`Upload failed: HTTP ${res.status}`)
         }
-        await refresh()
       } catch (err) {
         setActionError(
           err instanceof Error ? err.message : 'Could not upload the file.',
         )
       } finally {
         event.target.value = ''
+        // Files before a failed one are already on the server.
+        await refresh()
       }
     },
     [refresh],

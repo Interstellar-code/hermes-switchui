@@ -105,6 +105,18 @@ describe('POST /api/profiles/update — validation', () => {
     readFileSync.mockReturnValue('model: auto\n')
   })
 
+  it.each([
+    ['a missing name (flat shape)', { description: 'x' }],
+    ['a blank name (flat shape)', { name: '   ', description: 'x' }],
+    ['a missing name (legacy patch)', { patch: { description: 'x' } }],
+    ['a blank name (legacy patch)', { name: '', patch: { description: 'x' } }],
+  ])('rejects %s instead of editing the default profile', async (_, body) => {
+    const handler = await getHandler()
+    const res = await handler({ request: makeRequest(body) })
+    expect(res.status).toBe(403)
+    expect(writeFileSync).not.toHaveBeenCalled()
+  })
+
   it('allows initial agent_ui.tier assignment', async () => {
     const handler = await getHandler()
     const res = await handler({

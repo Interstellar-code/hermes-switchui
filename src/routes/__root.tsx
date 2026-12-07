@@ -503,10 +503,20 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                 txt = '#24292f';
                 muted = '#57606A';
                 accent = '#3b82f6';
+              } else if (theme === 'matrix') {
+                bg = '#020804';
+                txt = '#d8ffe3';
+                muted = 'rgba(216,255,227,0.58)';
+                accent = '#00ff41';
+              } else if (theme === 'matrix-light') {
+                bg = '#f4fff6';
+                txt = '#062a12';
+                muted = 'rgba(6,42,18,0.68)';
+                accent = '#00832a';
               }
             } catch(e){}
 
-            var isDark = !['claude-nous-light','claude-official-light','claude-classic-light','claude-slate-light'].includes(theme);
+            var isDark = !['claude-nous-light','claude-official-light','claude-classic-light','claude-slate-light','matrix-light'].includes(theme);
             var quips = ["Consulting the oracle...","Loading ancient knowledge...","Warming up the messenger...","Calibrating tool chain...","Summoning your agent...","Preparing Switch UI...","Bridging realms...","Initializing agent runtime..."];
             var quip = quips[Math.floor(Math.random() * quips.length)];
 
