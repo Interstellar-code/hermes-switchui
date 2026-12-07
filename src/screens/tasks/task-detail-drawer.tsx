@@ -148,6 +148,7 @@ export function TaskDetailDrawer({ task: taskProp, onClose, mode = 'detail', lis
   const queryClient = useQueryClient()
   const [archiving, setArchiving] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [removeError, setRemoveError] = useState<{ taskId: string; message: string } | null>(null)
   // list mode: which task is selected for detail view (null = show list)
   const [listSelectedTask, setListSelectedTask] = useState<HermesKanbanTask | null>(null)
 
@@ -160,11 +161,14 @@ export function TaskDetailDrawer({ task: taskProp, onClose, mode = 'detail', lis
   async function handleArchive() {
     if (archiving || !task) return
     setArchiving(true)
+    setRemoveError(null)
     try {
       await deleteTask(task.id)
       await queryClient.invalidateQueries({ queryKey: ['claude', 'tasks'] })
       if (mode === 'list') setListSelectedTask(null)
       else onClose()
+    } catch (err) {
+      setRemoveError({ taskId: task.id, message: err instanceof Error ? err.message : 'Archive failed' })
     } finally {
       setArchiving(false)
     }
@@ -173,11 +177,14 @@ export function TaskDetailDrawer({ task: taskProp, onClose, mode = 'detail', lis
   async function handleHardDelete() {
     if (deleting || !task) return
     setDeleting(true)
+    setRemoveError(null)
     try {
       await hardDeleteTask(task.id)
       await queryClient.invalidateQueries({ queryKey: ['claude', 'tasks'] })
       if (mode === 'list') setListSelectedTask(null)
       else onClose()
+    } catch (err) {
+      setRemoveError({ taskId: task.id, message: err instanceof Error ? err.message : 'Delete failed' })
     } finally {
       setDeleting(false)
     }
@@ -300,6 +307,9 @@ export function TaskDetailDrawer({ task: taskProp, onClose, mode = 'detail', lis
               </button>
             </div>
           </div>
+          {removeError?.taskId === task.id && (
+            <p role="alert" className="text-xs text-red-400">{removeError.message}</p>
+          )}
           {/* Title */}
           <h2 className="text-sm font-semibold text-[var(--theme-text)] line-clamp-2 leading-snug">{task.title}</h2>
           {/* Status / priority / assignee pills */}
