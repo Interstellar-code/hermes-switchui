@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
 import type { ClaudeJob, JobOutput } from '@/lib/jobs-api'
 import { toast } from '@/components/ui/toast'
+import { writeTextToClipboard } from '@/lib/clipboard'
 import { buildCronRunSessionKey, fetchJobOutput } from '@/lib/jobs-api'
 
 type Tab = 'overview' | 'prompt' | 'history'
@@ -204,7 +205,9 @@ function TabOverview({
 
 function TabPrompt({ job }: { job: ClaudeJob }) {
   function copyPrompt() {
-    void navigator.clipboard.writeText(job.prompt).then(() => toast('Prompt copied'))
+    void writeTextToClipboard(job.prompt)
+      .then(() => toast('Prompt copied'))
+      .catch(() => toast('Failed to copy prompt', { type: 'error' }))
   }
 
   return (
