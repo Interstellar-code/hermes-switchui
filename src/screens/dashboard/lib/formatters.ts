@@ -64,7 +64,11 @@ export function formatModelName(raw: string): string {
     return stripped.replace(/gpt-/gi, 'GPT-')
   }
   if (lower === 'delivery-mirror') return 'Mirror'
-  if (lower.includes('kimi')) return 'Kimi K2.5'
+  if (lower.includes('kimi')) {
+    const match = stripped.match(/k(\d+)(?:[-_.p](\d{1,2})(?!\d))?/i)
+    if (!match) return 'Kimi'
+    return match[2] ? `Kimi K${match[1]}.${match[2]}` : `Kimi K${match[1]}`
+  }
 
   // Fallback: clean up dashes/underscores and title-case
   return stripped
