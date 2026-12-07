@@ -50,6 +50,20 @@ function getMediaContentType(filePath: string): string {
   return MEDIA_CONTENT_TYPES[ext] ?? 'application/octet-stream'
 }
 
+// Header values must be Latin-1, so non-ASCII names go in `filename*` (RFC 6266)
+// with an ASCII stand-in in `filename`.
+function getContentDisposition(filePath: string): string {
+  const name = path.basename(filePath)
+  const ascii = name.replace(/[^\x20-\x7e]|["\\]/g, '_')
+  const base = `inline; filename="${ascii}"`
+  if (ascii === name) return base
+  const encoded = encodeURIComponent(name).replace(
+    /['()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  )
+  return `${base}; filename*=UTF-8''${encoded}`
+}
+
 export const Route = createFileRoute('/api/media')({
   server: {
     handlers: {
@@ -89,7 +103,7 @@ export const Route = createFileRoute('/api/media')({
               headers: {
                 'Content-Type': getMediaContentType(resolved),
                 'Content-Length': String(fileStat.size),
-                'Content-Disposition': `inline; filename="${path.basename(resolved)}"`,
+                'Content-Disposition': getContentDisposition(resolved),
               },
             },
           )
