@@ -117,3 +117,17 @@ describe('SidebarCardV2 attention markers', () => {
     expect(screen.queryByText(/via earlier session/)).toBeNull()
   })
 })
+
+describe('SidebarCardV2 token count (#474)', () => {
+  afterEach(cleanup)
+
+  it('rolls over to millions instead of showing 1000k', () => {
+    render(<SidebarCardV2 item={makeItem({ tokens: 999_500 })} />)
+    expect(screen.getByText(/ tok$/).textContent).toBe('1.0M tok')
+  })
+
+  it('keeps thousands just below the rollover', () => {
+    render(<SidebarCardV2 item={makeItem({ tokens: 999_499 })} />)
+    expect(screen.getByText(/ tok$/).textContent).toBe('999k tok')
+  })
+})
