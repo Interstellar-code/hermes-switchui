@@ -57,7 +57,7 @@ export function formatModelName(raw: string): string {
     return match ? `Codex ${match[1]}.${match[2]}` : 'Codex'
   }
   if (lower.includes('gpt')) {
-    const match = stripped.match(/gpt[- _]?(\d+)(?:[- _.]?(\d+))?/i)
+    const match = stripped.match(/gpt[- _]?(\d+)(?:[- _.]?(\d{1,2})(?!\d))?/i)
     if (match) {
       return match[2] ? `GPT-${match[1]}.${match[2]}` : `GPT-${match[1]}`
     }
