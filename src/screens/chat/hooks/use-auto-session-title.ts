@@ -10,6 +10,7 @@ import {
 import { textFromMessage } from '../utils'
 import type { ChatMessage, SessionMeta } from '../types'
 import { toast } from '@/components/ui/toast'
+import { profileBody } from '@/lib/session-scope'
 
 const MAX_TITLE_LENGTH = 50
 
@@ -165,6 +166,7 @@ export function useAutoSessionTitle({
           sessionKey: payload.sessionKey,
           friendlyId: payload.friendlyId,
           label: payload.title,
+          ...profileBody(),
         }),
       })
       if (!res.ok) {
