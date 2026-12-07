@@ -57,14 +57,18 @@ export function formatModelName(raw: string): string {
     return match ? `Codex ${match[1]}.${match[2]}` : 'Codex'
   }
   if (lower.includes('gpt')) {
-    const match = stripped.match(/gpt[- _]?(\d+)(?:[- _.]?(\d+))?/i)
+    const match = stripped.match(/gpt[- _]?(\d+)(?:[- _.]?(\d{1,2})(?!\d))?/i)
     if (match) {
       return match[2] ? `GPT-${match[1]}.${match[2]}` : `GPT-${match[1]}`
     }
     return stripped.replace(/gpt-/gi, 'GPT-')
   }
   if (lower === 'delivery-mirror') return 'Mirror'
-  if (lower.includes('kimi')) return 'Kimi K2.5'
+  if (lower.includes('kimi')) {
+    const match = stripped.match(/k(\d+)(?:[-_.p](\d{1,2})(?!\d))?/i)
+    if (!match) return 'Kimi'
+    return match[2] ? `Kimi K${match[1]}.${match[2]}` : `Kimi K${match[1]}`
+  }
 
   // Fallback: clean up dashes/underscores and title-case
   return stripped

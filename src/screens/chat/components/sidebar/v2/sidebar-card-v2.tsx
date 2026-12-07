@@ -83,7 +83,8 @@ function formatWhen(when: number): string {
 // ── Tokens formatter ───────────────────────────────────────────────────────────
 
 function formatTokens(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`
+  // 999_500+ would round up to "1000k", so it belongs to the M branch.
+  if (n >= 999_500) return `${(n / 1_000_000).toFixed(1)}M`
   if (n >= 1000) return `${(n / 1000).toFixed(0)}k`
   return String(n)
 }

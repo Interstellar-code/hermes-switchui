@@ -103,6 +103,25 @@ describe('/api/media (#146 path containment)', () => {
     expect(res.headers.get('Content-Type')).toBe('text/plain; charset=utf-8')
   })
 
+  it.each([
+    ['report 报告.txt', 'report __.txt'],
+    ['Screenshot at 9.41\u202fAM.png', 'Screenshot at 9.41_AM.png'],
+    ['say "hi".txt', 'say _hi_.txt'],
+  ])(
+    'serves %s with a safe Content-Disposition (#464)',
+    async (name, ascii) => {
+      const target = path.join(tmpFilesDir, name)
+      fs.writeFileSync(target, 'data')
+      const invoke = makeInvoke()
+      const res = await invoke(target)
+      expect(res.status).toBe(200)
+      const disposition = res.headers.get('Content-Disposition') ?? ''
+      expect(disposition).toContain(`filename="${ascii}"`)
+      const encoded = disposition.split("filename*=UTF-8''")[1]
+      expect(decodeURIComponent(encoded)).toBe(name)
+    },
+  )
+
   it('returns 403 for absolute path outside permitted roots', async () => {
     const evilFile = path.join(os.tmpdir(), 'evil-secret.txt')
     fs.writeFileSync(evilFile, 'secret')

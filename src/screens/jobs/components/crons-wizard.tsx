@@ -154,11 +154,22 @@ const SCHEDULE_PRESETS = [
   { label: 'Monthly 1st', value: '0 9 1 * *' },
 ]
 
-function parseCronHuman(expr: string): string {
+export function parseCronHuman(expr: string): string {
   const parts = expr.trim().split(/\s+/)
   if (parts.length !== 5) return ''
   const [min, hour, dom, , dow] = parts
   if (min === '*' && hour === '*' && dom === '*' && dow === '*') return 'Every minute'
+  const step = /^\*\/(\d+)$/.exec(min)
+  // Only steps that divide 60 repeat at an even interval across hours.
+  if (
+    step &&
+    60 % Number(step[1]) === 0 &&
+    parts.slice(1).every((p) => p === '*')
+  )
+    return step[1] === '1' ? 'Every minute' : `Every ${step[1]} minutes`
+  // The sentences below quote minute and hour as clock numbers.
+  const isNumber = (v: string) => /^\d+$/.test(v)
+  if (!isNumber(min) || (hour !== '*' && !isNumber(hour))) return ''
   if (min !== '*' && hour === '*') return `Every hour at :${min.padStart(2, '0')}`
   if (dom === '*' && dow === '*')
     return `Daily at ${hour.padStart(2, '0')}:${min.padStart(2, '0')}`
