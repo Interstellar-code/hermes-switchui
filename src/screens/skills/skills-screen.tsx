@@ -201,7 +201,7 @@ export function SkillsScreen() {
     queryKey: ['skills-browser', activeStatus, debouncedSearch, activeCategory, activeOrigin, activeProfileFilter, sortMode],
     queryFn: async (): Promise<SkillsApiResponse> => {
       const params = new URLSearchParams()
-      params.set('tab', activeStatus === 'all' ? 'installed' : activeStatus)
+      params.set('tab', activeStatus === 'all' ? 'marketplace' : activeStatus)
       params.set('limit', '1000')
       if (debouncedSearch) params.set('search', debouncedSearch)
       if (activeCategory !== 'All') params.set('category', activeCategory)

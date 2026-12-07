@@ -72,6 +72,18 @@ function lastRequestedProfile(mockFetch: ReturnType<typeof vi.fn>): string | nul
   return new URL(last, 'http://localhost').searchParams.get('profile')
 }
 
+/** Latest `?tab=` sent to /api/skills across all fetch calls so far. */
+function lastRequestedTab(
+  mockFetch: ReturnType<typeof vi.fn>,
+): string | null {
+  const skillsCalls = mockFetch.mock.calls
+    .map((call) => String(call[0]))
+    .filter((url) => url.startsWith('/api/skills?'))
+  const last = skillsCalls.at(-1)
+  if (!last) return null
+  return new URL(last, 'http://localhost').searchParams.get('tab')
+}
+
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
@@ -131,5 +143,73 @@ describe('SkillsScreen profile filter', () => {
     await waitFor(() => {
       expect(lastRequestedProfile(mockFetch)).toBe('trinity')
     })
+  })
+})
+
+describe('SkillsScreen status tab requests (#468)', () => {
+  it('requests tab=installed for Installed and tab=marketplace for All', async () => {
+    mockUseResolvedProfile.mockReturnValue('neo')
+    const mockFetch = vi.fn((input: RequestInfo | URL) => {
+      const url = new URL(String(input), 'http://localhost')
+      const tab = url.searchParams.get('tab')
+      const base = skillsResponse('neo')
+      const installedSkill = {
+        id: 'git-helper',
+        slug: 'git-helper',
+        name: 'Git Helper',
+        description: 'Installed git helper',
+        author: 'Hermes Agent',
+        triggers: [],
+        tags: [],
+        homepage: null,
+        category: 'Git & GitHub',
+        icon: '✨',
+        content: '',
+        fileCount: 1,
+        sourcePath: '/skills/git-helper',
+        installed: true,
+        enabled: true,
+        security: { level: 'safe' as const, flags: [], score: 0 },
+        origin: 'builtin' as const,
+      }
+      const uninstalledSkill = {
+        ...installedSkill,
+        id: 'cloud-deploy',
+        slug: 'cloud-deploy',
+        name: 'Cloud Deploy',
+        description: 'Available uninstalled skill',
+        installed: false,
+        enabled: false,
+        origin: 'marketplace' as const,
+      }
+      const skills =
+        tab === 'marketplace'
+          ? [installedSkill, uninstalledSkill]
+          : [installedSkill]
+      return Promise.resolve(
+        jsonResponse({
+          ...base,
+          skills,
+          total: skills.length,
+        }),
+      )
+    })
+    vi.stubGlobal('fetch', mockFetch)
+
+    renderScreen()
+
+    await waitFor(() => {
+      expect(lastRequestedTab(mockFetch)).toBe('installed')
+    })
+    expect(await screen.findByText('Git Helper')).toBeTruthy()
+    expect(screen.queryByText('Cloud Deploy')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'All' }))
+
+    await waitFor(() => {
+      expect(lastRequestedTab(mockFetch)).toBe('marketplace')
+    })
+    expect(await screen.findByText('Cloud Deploy')).toBeTruthy()
+    expect(screen.getByText('Git Helper')).toBeTruthy()
   })
 })
