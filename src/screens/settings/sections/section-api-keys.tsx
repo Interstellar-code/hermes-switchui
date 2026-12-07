@@ -234,7 +234,11 @@ function EnvRow({
                   type="button"
                   className="btn btn-primary btn-sm"
                   disabled={row.busy}
-                  onClick={() => void row.saveEdit()}
+                  onClick={() =>
+                    void row.saveEdit().then((saved) => {
+                      if (saved) setVerified(undefined)
+                    })
+                  }
                 >
                   Save
                 </button>
@@ -362,7 +366,10 @@ function EnvRow({
         confirmLabel="Delete"
         destructive
         onConfirm={() => {
-          void row.remove().then(() => setConfirmDeleteOpen(false))
+          void row.remove().then((removed) => {
+            if (removed) setVerified(undefined)
+            setConfirmDeleteOpen(false)
+          })
         }}
         onCancel={() => setConfirmDeleteOpen(false)}
       />
